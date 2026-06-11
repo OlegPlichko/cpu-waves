@@ -49,7 +49,11 @@ while true; do
     echo "Wave frequency: ${freq}Hz (Combined load: ${combined_load}%)"
     play -n synth brownnoise synth pinknoise mix synth sine amod 0.1 "$freq" >/dev/null 2>&1 &
     new_pid=$!
-    [[ -n "$proc_pid" ]] && kill "$proc_pid" 2>/dev/null && wait "$proc_pid" 2>/dev/null
+    # Fade out old process after 2 seconds, do not kill immediately to avoid sound interruption
+    if [[ -n "$proc_pid" ]]; then
+      old_pid=$proc_pid
+      ( sleep 2; kill "$old_pid" 2>/dev/null ) &
+    fi
     proc_pid=$new_pid
     current_freq=$freq
   fi
